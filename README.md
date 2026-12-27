@@ -4,7 +4,7 @@ Haber kaynaklarını, kategorileri ve anahtar kelimeleri 3NF'ye uygun **12 iliş
 
 **Ders:** Veritabanı Yönetim Sistemleri, dönem projesi  
 **Öğretim elemanı:** Dr. Öğr. Üyesi Burcu Bektaş Güneş  
-**Grup üyeleri:** Doğuemre Timuçin, Muhammet Emre Arıcı
+**Grup üyeleri:** Doğuemre Timuçin ([GitHub](https://github.com/douemretimucin/haber-analizi)), Muhammet Emre Arıcı ([GitHub](https://github.com/Fetvac1/haber-analizi))
 
 ![Ana sayfa](Screenshots/ana_sayfa.png)
 
