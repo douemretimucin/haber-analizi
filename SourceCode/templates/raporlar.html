@@ -1,0 +1,20 @@
+{% extends 'temel.html' %}{% import '_filtre.html' as flt %}
+{% block baslik %}Raporlar{% endblock %}
+{% block icerik %}
+<h1 class="mb-1">Raporlar</h1><p class="soluk no-print">Haberleri seçtiğiniz ölçüte göre gruplar, sayar ve tablo yapar. Tabloyu Excel için indirebilir veya yazdırabilirsiniz.</p>
+<form class="kutu mb-3 no-print" data-sayfa-filtre><div class="row g-2 align-items-end">
+<div class="col-6 col-md-3 col-xl-2"><label class="form-label kucuk mb-1" for="grup">Neye göre gruplansın?</label><select class="form-select form-select-sm" id="grup" name="grup">{% for k, v in GRUPLAR.items() %}<option value="{{ k }}" {{ 'selected' if k == grup }}>{{ v[0] }}</option>{% endfor %}</select></div>
+<div class="col-6 col-md-3 col-xl-2"><label class="form-label kucuk mb-1" for="en_az">En az haber sayısı</label><input type="number" min="1" class="form-control form-control-sm" id="en_az" name="en_az" value="{{ en_az }}"></div>
+{{ flt.alanlar(s, filtre, donemler) }}
+<div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-sm btn-primary">Raporu hazırla</button><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('raporlar') }}">Temizle</a>
+<button class="btn btn-sm btn-outline-secondary" name="bicim" value="csv">Excel için indir (CSV)</button><button type="button" class="btn btn-sm btn-outline-secondary" onclick="print()">Yazdır / PDF</button></div></div></form>
+<section class="kutu"><div class="d-flex justify-content-between"><h2>{{ GRUPLAR[grup][0] }} bazında haber raporu</h2><span class="soluk kucuk">{{ simdi|tarih }}</span></div>
+{% if satirlar %}<p class="soluk kucuk mb-1">{% if grafik.zaman and satirlar|length > 31 %}Grafikte son 31 satır{% elif satirlar|length > 20 and not grafik.zaman %}Grafikte ilk 20 satır{% else %}Grafikte bütün satırlar{% endif %} gösterilir.</p>
+<div class="grafik mb-3" style="height:{{ 300 if grafik.zaman else 90 + 24 * grafik.n|length }}px"><canvas id="g-rapor" role="img" aria-label="{{ GRUPLAR[grup][0] }} bazında haber sayısı grafiği"></canvas></div>
+<script type="application/json" id="rapor-veri">{{ grafik|tojson }}</script>
+<div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>{{ GRUPLAR[grup][0] }}</th><th class="sayi">Haber</th><th class="sayi">Pay</th><th class="sayi">Kaynak</th><th class="sayi">Kategori</th><th class="ps-4">İlk haber</th><th>Son haber</th></tr></thead><tbody>
+{% for r in satirlar %}<tr><td>{{ r.grup }}</td><td class="sayi">{{ r.haber|sayi }}</td><td class="sayi">%{{ r.yuzde|string|replace('.', ',') }}</td><td class="sayi">{{ r.kaynak }}</td><td class="sayi">{{ r.kategori }}</td><td class="ps-4">{{ r.ilk|tarih('%d.%m.%Y') }}</td><td>{{ r.son|tarih('%d.%m.%Y') }}</td></tr>{% endfor %}</tbody>
+<tfoot><tr><th>Toplam ({{ satirlar|length }} satır)</th><th class="sayi">{{ satirlar|sum(attribute='haber')|sayi }}</th><th colspan="5"></th></tr></tfoot></table></div>
+{% else %}<p class="alert alert-info mb-0">Bu ölçütlere uyan kayıt yok. Filtreleri değiştirin.</p>{% endif %}</section>
+{% endblock %}
+{% block js %}<script src="{{ url_for('static', filename='filtre.js') }}"></script><script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script><script src="{{ url_for('static', filename='rapor.js') }}"></script>{% endblock %}

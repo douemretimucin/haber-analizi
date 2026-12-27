@@ -1,0 +1,16 @@
+{% extends 'temel.html' %}
+{% block baslik %}{{ 'Haberi düzenle' if haber_id else 'Yeni haber' }}{% endblock %}
+{% block icerik %}
+<h1 class="mb-3">{{ 'Haberi düzenle' if haber_id else 'Yeni haber ekle' }}</h1>
+<form method="post" class="kutu" style="max-width:760px"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="mb-3"><label class="form-label" for="baslik">Başlık *</label><input class="form-control" id="baslik" name="baslik" maxlength="400" required value="{{ f.baslik or '' }}"></div>
+<div class="mb-3"><label class="form-label" for="haber_url">Haber adresi *</label><input type="url" class="form-control" id="haber_url" name="haber_url" maxlength="600" required value="{{ f.haber_url or '' }}"><div class="form-text">Aynı adres ikinci kez eklenemez.</div></div>
+<div class="row"><div class="col-md-4 mb-3"><label class="form-label" for="yayin_tarihi">Yayın tarihi *</label><input type="datetime-local" class="form-control" id="yayin_tarihi" name="yayin_tarihi" required value="{{ f.yayin_tarihi or '' }}"></div>
+{% for ad, etiket, liste in [('kaynak_id', 'Kaynak', s.kaynaklar), ('kategori_id', 'Kategori', s.kategoriler)] %}
+<div class="col-md-4 mb-3"><label class="form-label" for="{{ ad }}">{{ etiket }} *</label><select class="form-select" id="{{ ad }}" name="{{ ad }}" required><option value="">Seçin</option>
+{% for x in liste %}<option value="{{ x.id }}" {{ 'selected' if f[ad]|string == x.id|string }}>{{ x.ad }}</option>{% endfor %}</select></div>{% endfor %}</div>
+<div class="mb-3"><label class="form-label" for="ozet">Özet</label><textarea class="form-control" id="ozet" name="ozet" rows="4">{{ f.ozet or '' }}</textarea></div>
+<div class="mb-3"><label class="form-label" for="gorsel_url">Görsel adresi</label><input type="url" class="form-control" id="gorsel_url" name="gorsel_url" maxlength="600" value="{{ f.gorsel_url or '' }}"></div>
+<p class="soluk kucuk">Anahtar kelimeler başlık ve özetten otomatik çıkarılır.</p>
+<button class="btn btn-primary">{{ 'Değişiklikleri kaydet' if haber_id else 'Haberi ekle' }}</button> <a class="btn btn-outline-secondary" href="{{ url_for('haber_detay', haber_id=haber_id) if haber_id else url_for('haberler') }}">Vazgeç</a>
+</form>{% endblock %}

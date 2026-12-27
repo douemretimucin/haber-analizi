@@ -1,0 +1,23 @@
+{% extends 'temel.html' %}{% import '_filtre.html' as flt %}
+{% block baslik %}Dashboard{% endblock %}
+{% macro kart(id, baslik, sinif='col-lg-6', kimlik='') %}<div class="{{ sinif }}"><section class="kutu h-100"><h2 id="{{ kimlik }}">{{ baslik }}</h2><div class="grafik"><canvas id="{{ id }}" role="img" aria-label="{{ baslik }}"></canvas></div></section></div>{% endmacro %}
+{% block icerik %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3"><h1 class="mb-0">Dashboard</h1><div class="d-flex flex-wrap align-items-center gap-3"><span class="soluk kucuk" id="aralik"></span><a class="btn btn-sm btn-outline-secondary" href="/sql">SQL sorgularını aç</a></div></div>
+<form id="filtre" class="kutu mb-3"><div class="row g-2 align-items-end">{{ flt.alanlar(s, {}, donemler) }}
+  <div class="col-12 d-flex flex-wrap gap-2 pt-1"><button class="btn btn-sm btn-primary">Uygula</button>
+  <button type="button" class="btn btn-sm btn-outline-secondary" id="temizle">Filtreleri temizle</button></div></div></form>
+<div id="uyari" class="d-none" role="status"></div>
+<div class="row g-3 mb-3">
+{% for id, ad in [('haber', 'Haber'), ('kaynak', 'Kaynak'), ('kategori', 'Kategori'), ('kelime', 'Anahtar kelime'), ('ulke', 'Ülke'), ('lider', 'En çok haber yayımlayan')] %}
+<div class="col-6 col-md-4 col-xl-2"><div class="kutu h-100"><div class="soluk kucuk">{{ ad }}</div><div class="kpi {{ 'metin mt-1' if id == 'lider' }}" id="k-{{ id }}">…</div></div></div>{% endfor %}
+</div>
+<p class="soluk kucuk mb-2">Çizgi, çubuk ve halka grafiklerde bir yere tıklarsanız o haberlerin listesi açılır.</p>
+<div class="row g-3" id="grafikler">
+{{ kart('g-zaman', 'Aylara göre haber sayısı', 'col-12', 'b-zaman') }}
+{{ kart('g-kategori', 'Kategorilere göre haber sayısı') }}{{ kart('g-ulke', 'Ülkelerin toplam içindeki payı') }}
+{{ kart('g-kaynak', 'En çok haber yayımlayan 10 kaynak') }}{{ kart('g-kelime', 'En sık geçen 15 anahtar kelime') }}
+{{ kart('g-ulkekat', 'Ülkeler hangi konulara ağırlık veriyor?') }}{{ kart('g-uzunluk', 'Başlık uzunluğu dağılımı (karakter)') }}
+<div class="col-12"><section class="kutu"><h2>Haberler hangi gün ve saatte yayımlanıyor?</h2><div class="overflow-auto"><div class="isi" id="isi"></div></div><p class="soluk kucuk mt-2 mb-0" id="isi-aciklama"></p></section></div>
+</div>
+{% endblock %}
+{% block js %}<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script><script src="{{ url_for('static', filename='filtre.js') }}"></script><script src="{{ url_for('static', filename='dashboard.js') }}"></script>{% endblock %}

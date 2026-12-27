@@ -1,0 +1,13 @@
+{% extends 'temel.html' %}
+{% block baslik %}Kaydedilenler{% endblock %}
+{% block icerik %}
+<h1 class="mb-1">Kaydedilenler</h1><p class="soluk">Sonra okumak için ayırdığınız haberler. Profiller örnek kullanıcılardır ve şifresizdir.</p>
+<form method="post" action="{{ url_for('profil_sec') }}" class="kutu mb-3 d-flex flex-wrap gap-2 align-items-end"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="sonra" value="{{ sonra }}">
+<div><label class="form-label kucuk mb-1" for="profil">Profil</label><select class="form-select form-select-sm" id="profil" name="kullanici_id">{% for p in profiller %}<option value="{{ p.kullanici_id }}" {{ 'selected' if profil and profil.kullanici_id == p.kullanici_id }}>{{ p.kullanici_adi }} ({{ p.n }} haber)</option>{% endfor %}</select></div>
+<button class="btn btn-sm btn-primary">{{ 'Profili değiştir' if profil else 'Bu profille devam et' }}</button></form>
+{% if profil and satirlar %}<p class="soluk">{{ satirlar|length }} kayıtlı haber</p>
+<div class="kutu p-0 table-responsive"><table class="table table-hover mb-0"><thead><tr><th class="ps-3">Başlık</th><th>Kaynak</th><th>Kategori</th><th>Yayın tarihi</th><th>Kaydetme tarihi</th><th></th></tr></thead><tbody>
+{% for h in satirlar %}<tr><td class="ps-3"><a href="{{ url_for('haber_detay', haber_id=h.haber_id) }}">{{ h.baslik }}</a></td><td>{{ h.kaynak_adi }}</td><td>{{ h.kategori_adi }}</td><td class="text-nowrap">{{ h.yayin_tarihi|tarih }}</td><td class="text-nowrap">{{ h.kaydetme_tarihi|tarih }}</td>
+<td class="text-end pe-3"><form method="post" action="{{ url_for('haber_kaydet', haber_id=h.haber_id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="sonra" value="{{ url_for('kaydedilenler') }}"><button class="btn btn-sm btn-outline-secondary" name="islem" value="cikar">Çıkar</button></form></td></tr>{% endfor %}</tbody></table></div>
+{% elif profil %}<div class="alert alert-info">Bu profilde kayıtlı haber yok. Bir haberi açıp “Haberi kaydet” düğmesine basın.</div>{% endif %}
+{% endblock %}

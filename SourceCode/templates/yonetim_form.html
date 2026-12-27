@@ -1,0 +1,12 @@
+{% extends 'temel.html' %}
+{% block baslik %}{{ t.tekil }} {{ 'düzenle' if kayit else 'ekle' }}{% endblock %}
+{% block icerik %}
+<h1 class="mb-3">{{ t.tekil }} {{ 'düzenle' if kayit else 'ekle' }}</h1>
+<form method="post" class="kutu" style="max-width:560px"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% for s, (ad, tur, b) in t.sutunlar.items() %}<div class="mb-3">
+{% if tur == 'bool' %}<div class="form-check"><input class="form-check-input" type="checkbox" id="{{ s }}" name="{{ s }}" value="1" {{ 'checked' if f.get(s) }}><label class="form-check-label" for="{{ s }}">{{ ad }}</label></div>
+{% else %}<label class="form-label" for="{{ s }}">{{ ad }} *</label>
+{% if tur in ('fk', 'secim') %}<select class="form-select" id="{{ s }}" name="{{ s }}" required>{% if tur == 'fk' %}<option value="">Seçin</option>{% for x in fk[s] %}<option value="{{ x.id }}" {{ 'selected' if f.get(s)|string == x.id|string }}>{{ x.ad }}</option>{% endfor %}{% else %}{% for x in b %}<option {{ 'selected' if f.get(s) == x }}>{{ x }}</option>{% endfor %}{% endif %}</select>
+{% else %}<input type="{{ tur }}" class="form-control" id="{{ s }}" name="{{ s }}" required value="{{ f.get(s, '') }}">{% endif %}{% endif %}</div>{% endfor %}
+<button class="btn btn-primary">Kaydet</button> <a class="btn btn-outline-secondary" href="{{ url_for('yonetim', tablo=tablo) }}">Vazgeç</a></form>
+{% endblock %}

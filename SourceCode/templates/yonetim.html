@@ -1,0 +1,13 @@
+{% extends 'temel.html' %}
+{% block baslik %}{{ t.baslik }}{% endblock %}
+{% block icerik %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="mb-0">{{ t.baslik }}</h1><a class="btn btn-primary" href="{{ url_for('yonetim_form', tablo=tablo) }}">Yeni kayıt ekle</a></div>
+<form class="d-flex gap-2 mb-3" style="max-width:420px"><input class="form-control" name="ara" value="{{ ara }}" placeholder="{{ (t.sutunlar.values()|first)[0] }} içinde ara" aria-label="Ara"><button class="btn btn-outline-secondary">Ara</button></form>
+<p class="soluk">{{ toplam|sayi }} kayıt{% if toplam > 200 %}, ilk 200 tanesi gösteriliyor. Diğerlerini bulmak için arama yapın{% endif %}</p>
+{% if satirlar %}<div class="kutu p-0 table-responsive"><table class="table table-hover mb-0"><thead><tr><th class="ps-3">No</th>{% for s, (ad, tur, b) in t.sutunlar.items() %}<th>{{ ad }}</th>{% endfor %}<th></th></tr></thead><tbody>
+{% for r in satirlar %}<tr><td class="ps-3 soluk">{{ r[t.pk] }}</td>
+{% for s, (ad, tur, b) in t.sutunlar.items() %}<td>{% if tur == 'fk' %}{{ r[s ~ '_ad'] }}{% elif tur == 'bool' %}{{ 'Açık' if r[s] else 'Kapalı' }}{% else %}{{ r[s] }}{% endif %}</td>{% endfor %}
+<td class="text-nowrap text-end pe-3"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('yonetim_form', tablo=tablo, kayit=r[t.pk]) }}">Düzenle</a>
+<form class="d-inline" method="post" action="{{ url_for('yonetim_sil', tablo=tablo, kayit=r[t.pk]) }}" data-onay="Bu kayıt kalıcı olarak silinsin mi?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-sm btn-outline-danger">Sil</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="alert alert-info">Kayıt bulunamadı.</div>{% endif %}
+{% endblock %}

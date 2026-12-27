@@ -1,0 +1,20 @@
+{% extends 'temel.html' %}
+{% block baslik %}{{ h.baslik }}{% endblock %}
+{% block icerik %}
+<div class="row g-3"><div class="col-lg-8"><article class="kutu">
+<a class="etiket" href="{{ url_for('ana_sayfa', kategori=h.kategori_id) }}">{{ h.kategori_adi }}</a><div class="soluk kucuk mb-2">{{ h.kaynak_adi }} ({{ h.ulke_adi }}, {{ h.dil_adi }}) · {{ h.yayin_tarihi|tarih }}</div>
+<h1>{{ h.baslik }}</h1>
+{% if h.gorsel_url %}<div class="gorsel mt-3"><img src="{{ h.gorsel_url }}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>{% endif %}
+{% if h.ozet %}<p class="mt-3">{{ h.ozet }}</p>{% else %}<p class="soluk mt-3">Bu haberin özeti yok.</p>{% endif %}
+<p><a href="{{ h.haber_url }}" target="_blank" rel="noopener noreferrer">Haberi kaynağında aç</a></p>
+<h2>Anahtar kelimeler</h2><p>{% for k in kelimeler %}<a class="badge text-bg-light border text-decoration-none me-1" href="{{ url_for('haberler', kelime=k.kelime) }}">{{ k.kelime }}{% if k.gecis_sayisi > 1 %} ×{{ k.gecis_sayisi }}{% endif %}</a>{% else %}<span class="soluk">Kelime yok.</span>{% endfor %}</p>
+<div class="soluk kucuk mb-3">Sisteme eklenme: {{ h.eklenme_tarihi|tarih }}</div>
+{% if yonetici %}<a class="btn btn-outline-secondary" href="{{ url_for('haber_form', haber_id=h.haber_id) }}">Düzenle</a>
+<form class="d-inline" method="post" action="{{ url_for('haber_sil', haber_id=h.haber_id) }}" data-onay="Bu haber kalıcı olarak silinsin mi?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-outline-danger">Sil</button></form>{% endif %}
+</article></div>
+<div class="col-lg-4"><section class="kutu mb-3"><h2>Sonra oku</h2>
+{% if profil %}<p class="soluk kucuk">Profil: {{ profil.kullanici_adi }}</p><form method="post" action="{{ url_for('haber_kaydet', haber_id=h.haber_id) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% if kayitli %}<button class="btn btn-sm btn-outline-secondary" name="islem" value="cikar">Kaydedilenlerden çıkar</button>{% else %}<button class="btn btn-sm btn-primary" name="islem" value="kaydet">Haberi kaydet</button>{% endif %} <a class="kucuk ms-2" href="{{ url_for('kaydedilenler') }}">Kaydedilenler</a></form>
+{% else %}<p class="soluk">Haberi kaydetmek için önce bir profil seçin.</p><a class="btn btn-sm btn-primary" href="{{ url_for('kaydedilenler', sonra=url_for('haber_detay', haber_id=h.haber_id)) }}">Profil seç</a>{% endif %}</section>
+<section class="kutu"><h2>Benzer haberler</h2>{% for b in benzer %}<p class="mb-2"><a href="{{ url_for('haber_detay', haber_id=b.haber_id) }}">{{ b.baslik }}</a><br><span class="soluk kucuk">{{ b.kaynak_adi }} · {{ b.ortak }} ortak kelime</span></p>{% else %}<p class="soluk mb-0">En az iki ortak kelimesi olan haber yok.</p>{% endfor %}</section></div></div>
+{% endblock %}

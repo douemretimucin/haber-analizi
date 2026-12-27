@@ -1,0 +1,12 @@
+{% extends 'temel.html' %}
+{% block baslik %}Veri çekme{% endblock %}
+{% block icerik %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h1 class="mb-1">Otomatik veri çekme</h1><p class="soluk mb-0">Açık RSS adreslerindeki yeni haberler alınır. Daha önce alınanlar tekrar eklenmez.</p></div>
+<form method="post" action="{{ url_for('veri_cekme_calistir') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-primary" data-bekle="Haberler çekiliyor…">Haberleri şimdi çek</button></form></div>
+<section class="kutu mb-3 table-responsive"><h2>RSS adresleri</h2><table class="table table-sm mb-0"><thead><tr><th>Kaynak</th><th>Kategori</th><th>Adres</th><th>Durum</th><th></th></tr></thead><tbody>
+{% for b in beslemeler %}<tr><td>{{ b.kaynak_adi }}</td><td>{{ b.kategori_adi }}</td><td class="kucuk text-break">{{ b.besleme_url }}</td><td>{{ 'Açık' if b.aktif else 'Kapalı' }}</td>
+<td class="text-end"><form method="post" action="{{ url_for('besleme_durum', besleme_id=b.besleme_id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-sm btn-outline-secondary">{{ 'Kapat' if b.aktif else 'Aç' }}</button></form></td></tr>{% endfor %}</tbody></table></section>
+<section class="kutu table-responsive"><h2>Son 50 çekim</h2>{% if gunluk %}<table class="table table-sm mb-0"><thead><tr><th>Zaman</th><th>Kaynak</th><th>Kategori</th><th class="sayi">Bulunan</th><th class="sayi">Eklenen</th><th>Sonuç</th></tr></thead><tbody>
+{% for g in gunluk %}<tr><td class="text-nowrap">{{ g.bitis|tarih }}</td><td>{{ g.kaynak_adi }}</td><td>{{ g.kategori_adi }}</td><td class="sayi">{{ g.bulunan_sayi }}</td><td class="sayi">{{ g.eklenen_sayi }}</td><td>{% if g.durum == 'basarili' %}Başarılı{% else %}<span class="text-danger">Hatalı</span> <span class="soluk kucuk text-break">{{ g.hata_mesaji|truncate(90) }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="soluk mb-0">Henüz çekim yapılmadı.</p>{% endif %}</section>
+{% endblock %}

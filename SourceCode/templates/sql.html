@@ -1,0 +1,17 @@
+{% extends 'temel.html' %}
+{% block baslik %}SQL paneli{% endblock %}
+{% block icerik %}
+<h1 class="mb-1">SQL sorgulama paneli</h1><p class="soluk">Bir sorgu seçin, isterseniz parametreleri değiştirin ve çalıştırın. Sonuçlar veritabanından canlı gelir.</p>
+<div class="row g-3"><div class="col-lg-4"><div class="list-group sorgu-liste">
+{% for q in sorgular %}<button type="button" class="list-group-item list-group-item-action" data-no="{{ q.no }}"><span class="soluk">{{ q.no }}.</span> {{ q.ad }}{% if q.ileri %} <span class="badge ileri">ileri</span>{% endif %}<br><span class="soluk kucuk">{{ q.teknik }}</span></button>{% endfor %}</div></div>
+<div class="col-lg-8"><section class="kutu"><h2 class="fs-5" id="ad"></h2><p id="amac" class="mb-2"></p><div id="teknik" class="mb-3"></div>
+<p id="donem" class="soluk kucuk">Haber bulunan dönemler: {% for d in donemler %}<button type="button" class="btn btn-sm btn-outline-secondary py-0" data-donem="{{ d.ilk }}|{{ d.son }}">{{ d.ilk|tarih('%d.%m.%Y') }} – {{ d.son|tarih('%d.%m.%Y') }}</button> {% endfor %}{% if donemler|length > 1 %}<button type="button" class="btn btn-sm btn-outline-secondary py-0" data-donem="{{ donemler[0].ilk }}|{{ donemler[-1].son }}">Tüm dönem</button>{% endif %}</p><form id="form"><div class="row g-2 mb-3" id="parametreler"></div><button class="btn btn-primary mb-3" id="calistir">Çalıştır</button></form>
+<h2>SQL kodu</h2><pre class="sql" id="kod"></pre>
+<div id="hata" class="alert alert-danger mt-3 d-none" role="alert"></div>
+<div id="sonuc-alani" class="mt-3 d-none"><h2 id="kayit" role="status"></h2><div class="sonuc"><table class="table table-sm table-striped mb-0"><thead id="baslik"></thead><tbody id="govde"></tbody></table></div><p id="bos" class="alert alert-info d-none mb-0">Sorgu çalıştı ama bu parametrelere uyan kayıt yok. Tarihleri veya diğer seçimleri değiştirin.</p></div>
+</section></div></div>
+{% set liste = namespace(x=[]) %}{% for q in sorgular %}{% set liste.x = liste.x + [dict(no=q.no, ad=q.ad, amac=q.amac, teknik=q.teknik, sql=q.sql.replace('%%', '%'), parametreler=q.parametreler)] %}{% endfor %}
+<script type="application/json" id="sorgu-veri">{{ liste.x|tojson }}</script>
+<script type="application/json" id="secenek-veri">{{ dict(kategori=s.kategoriler|map(attribute='ad')|list, kaynak=s.kaynaklar|map(attribute='ad')|list)|tojson }}</script>
+{% endblock %}
+{% block js %}<script src="{{ url_for('static', filename='sql.js') }}"></script>{% endblock %}

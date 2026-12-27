@@ -1,0 +1,7 @@
+{% extends 'temel.html' %}
+{% block baslik %}Yönetim{% endblock %}
+{% block icerik %}<h1 class="mb-3">Yönetim</h1>
+<div class="row g-3 mb-4"><div class="col-md-6"><div class="kutu h-100"><h2>Haber ekle</h2><p class="soluk">Elle yeni haber girin. Anahtar kelimeler otomatik çıkarılır.</p><a class="btn btn-primary" href="{{ url_for('haber_form') }}">Haber ekle</a> <a class="btn btn-outline-secondary" href="{{ url_for('haberler') }}">Haberleri düzenle</a></div></div>
+<div class="col-md-6"><div class="kutu h-100"><h2>Veri çekme</h2><p class="soluk">RSS adreslerinden yeni haberleri getirin. Son çekim: {{ son|tarih }}</p><a class="btn btn-primary" href="{{ url_for('veri_cekme') }}">Veri çekmeyi aç</a></div></div></div>
+<h2>Tablolar</h2><div class="row g-3">{% for ad, t in TABLOLAR.items() %}<div class="col-6 col-md-4 col-lg-3"><a class="kutu d-block text-decoration-none h-100" href="{{ url_for('yonetim', tablo=ad) }}"><span class="soluk kucuk">{{ t.baslik }}</span><div class="kpi">{{ sayilar[ad]|sayi }}</div></a></div>{% endfor %}</div>
+{% endblock %}

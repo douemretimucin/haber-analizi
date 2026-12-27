@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr" data-bs-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block baslik %}{% endblock %} · Haber Analizi</title>
+<link rel="icon" href="data:,">
+<script>
+// Sayfa çizilmeden önce tema uygulanır ki karanlık modda beyaz parlama olmasın.
+(function () { let t; try { t = localStorage.getItem('tema'); } catch (e) {}
+  document.documentElement.dataset.bsTheme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })();
+</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body>
+{% set yol = request.path %}
+<nav class="arac" aria-label="Araçlar">
+{% for adres, ad in [('/', 'Ana sayfa'), ('/dashboard', 'Dashboard'), ('/haberler', 'Haber listesi'), ('/sql', 'SQL paneli'), ('/raporlar', 'Raporlar'), ('/kaydedilenler', 'Kaydedilenler')] %}
+  <a class="{{ 'active' if yol == adres or (adres == '/haberler' and yol.startswith('/haber/') and not yol.endswith(('/yeni', '/duzenle'))) }}" href="{{ adres }}">{{ ad }}</a>
+{% endfor %}
+{% set yonetimde = yol.startswith(('/yonetim', '/veri-cekme', '/giris')) or yol.endswith(('/yeni', '/duzenle')) %}
+{% if yonetici %}<div class="dropdown"><a class="dropdown-toggle {{ 'active' if yonetimde }}" href="#" role="button" data-bs-toggle="dropdown">Yönetim</a>
+  <ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" href="{{ url_for('yonetim_ana') }}">Yönetim ana sayfası</a></li><li><a class="dropdown-item" href="{{ url_for('haber_form') }}">Haber ekle</a></li><li><a class="dropdown-item" href="{{ url_for('veri_cekme') }}">Veri çekme</a></li><li><hr class="dropdown-divider"></li>
+  {% for ad, t in TABLOLAR.items() %}<li><a class="dropdown-item" href="{{ url_for('yonetim', tablo=ad) }}">{{ t.baslik }}</a></li>{% endfor %}</ul></div>
+{% else %}<a class="{{ 'active' if yonetimde }}" href="{{ url_for('yonetim_ana') }}">Yönetim</a>{% endif %}
+</nav>
+<div class="sayfa">
+<header class="kunye">
+  <form action="{{ url_for('haberler') }}"><input class="form-control" type="search" name="ara" placeholder="Haberlerde ara" aria-label="Haberlerde ara"></form>
+  <a class="logo" href="/">haber<br>analizi.</a>
+  <div class="sag"><span class="soluk kucuk">{{ bugun }}</span><button type="button" class="tema" id="tema"><i aria-hidden="true"></i><span class="visually-hidden">Karanlık veya aydınlık görünüme geç</span></button>{% if yonetici %}<form method="post" action="{{ url_for('cikis') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-sm btn-outline-secondary">Çıkış yap</button></form>{% endif %}</div>
+</header>
+<main>
+{% for tur, m in get_flashed_messages(with_categories=true) %}<div class="alert alert-{{ tur }}" role="alert">{{ m }}</div>{% endfor %}
+{% block icerik %}{% endblock %}
+</main>
+</div>
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='ortak.js') }}"></script>
+{% block js %}{% endblock %}
+</body></html>

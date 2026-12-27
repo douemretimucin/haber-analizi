@@ -1,0 +1,28 @@
+{% extends 'temel.html' %}
+{% block baslik %}{{ secili.kategori_adi if secili else 'Son haberler' }}{% endblock %}
+{% macro gorsel(h) %}{% if h.gorsel_url %}<a class="gorsel" href="{{ url_for('haber_detay', haber_id=h.haber_id) }}" tabindex="-1" aria-hidden="true"><img src="{{ h.gorsel_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>{% endif %}{% endmacro %}
+{% macro etiket(h) %}<a class="etiket" href="{{ url_for('ana_sayfa', kategori=h.kategori_id) }}">{{ h.kategori_adi }}</a>{% endmacro %}
+{% macro alt(h) %}<div class="alt"><span>{{ h.kaynak_adi }}</span><span>{{ h.yayin_tarihi|tarih }}</span></div>{% endmacro %}
+{% macro kart(h, resimli=True) %}<article class="haber">{% if resimli %}{{ gorsel(h) }}{% endif %}{{ etiket(h) }}<h2><a href="{{ url_for('haber_detay', haber_id=h.haber_id) }}">{{ h.baslik }}</a></h2>{{ alt(h) }}</article>{% endmacro %}
+{% block icerik %}
+<h1 class="visually-hidden">{{ secili.kategori_adi if secili else 'Son haberler' }}</h1>
+<nav class="sekmeler" aria-label="Kategoriler"><a class="{{ 'active' if not secili }}" href="{{ url_for('ana_sayfa') }}">Son haberler</a>
+{% for s in sekmeler %}<a class="{{ 'active' if secili and secili.kategori_id == s.kategori_id }}" href="{{ url_for('ana_sayfa', kategori=s.kategori_id) }}">{{ s.kategori_adi }}</a>{% endfor %}</nav>
+{% if not manset %}<div class="alert alert-info mt-4">Henüz haber yok. Yönetici, Yönetim > Veri çekme sayfasından haberleri getirebilir.</div>{% else %}
+<div class="sutunlar">
+<div class="sutun">
+  <section class="haber"><div class="veri-baslik"><i style="--ikon:url({{ url_for('static', filename='ikon/veri.svg') }})"></i>Verilerle haberler</div>
+  <h2 class="fs-4 my-3">Son haberlerde en çok geçen kelimeler</h2>
+  <div class="kelimeler">{% for k in kelimeler %}<a href="{{ url_for('haberler', kelime=k.kelime, kategori=secili.kategori_id if secili else None) }}">{{ k.kelime }}</a><div class="cubuk"><b style="width:{{ (100 * k.n / kelimeler[0].n)|round }}%"></b></div><span class="sayi">{{ k.n }}</span>{% endfor %}</div></section>
+  {% for h in sol %}{{ kart(h) }}{% endfor %}
+</div>
+<div class="sutun orta">
+  {% for h in manset %}<article class="haber manset">{{ gorsel(h) }}{{ etiket(h) }}<h2><a href="{{ url_for('haber_detay', haber_id=h.haber_id) }}">{{ h.baslik }}</a></h2>{% if h.ozet %}<p>{{ h.ozet|truncate(260) }}</p>{% endif %}{{ alt(h) }}</article>{% endfor %}
+  {% for h in orta %}{{ kart(h) }}{% endfor %}
+</div>
+<div class="sutun">{% for h in sag %}{{ kart(h) }}{% endfor %}</div>
+</div>
+{% if diger %}<section class="diger" aria-label="Diğer haberler">{% for h in diger %}{{ kart(h, False) }}{% endfor %}</section>{% endif %}
+<p class="text-center mt-3 mb-0"><a class="btn btn-primary px-4" href="{{ url_for('haberler', kategori=secili.kategori_id if secili else None) }}">Tüm haberleri gör</a></p>
+{% endif %}
+{% endblock %}

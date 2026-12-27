@@ -1,0 +1,15 @@
+{# Dashboard, haber listesi ve raporlarda kullanılan ortak filtre alanları (davranışı static/filtre.js içinde) #}
+{% macro sec(ad, etiket, liste, f) %}
+<div class="col-6 col-md-3 col-xl-2"><label class="form-label kucuk mb-1" for="f-{{ ad }}">{{ etiket }}</label>
+<select class="form-select form-select-sm" id="f-{{ ad }}" name="{{ ad }}" data-secenek><option value="">Tümü</option>
+{% for x in liste %}{% set secili = f.get(ad) == x.id|string %}<option value="{{ x.id }}" data-ad="{{ x.ad }}" {{ 'selected' if secili }} {{ 'disabled' if not x.n and not secili }}>{{ x.ad }} ({{ x.n }})</option>{% endfor %}</select></div>
+{% endmacro %}
+{% macro alanlar(s, f, donemler) %}
+<div class="col-6 col-md-3 col-xl-2"><label class="form-label kucuk mb-1" for="f-bas">Başlangıç tarihi</label><input type="date" min="2000-01-01" max="2100-12-31" class="form-control form-control-sm" id="f-bas" name="bas" value="{{ f.get('bas', '') }}"></div>
+<div class="col-6 col-md-3 col-xl-2"><label class="form-label kucuk mb-1" for="f-bit">Bitiş tarihi</label><input type="date" min="2000-01-01" max="2100-12-31" class="form-control form-control-sm" id="f-bit" name="bit" value="{{ f.get('bit', '') }}"></div>
+{{ sec('kategori', 'Kategori', s.kategori, f) }}{{ sec('kaynak', 'Kaynak', s.kaynak, f) }}{{ sec('ulke', 'Ülke', s.ulke, f) }}{{ sec('dil', 'Dil', s.dil, f) }}
+<div class="col-6 col-md-3 col-xl-2"><label class="form-label kucuk mb-1" for="f-kelime">Anahtar kelime</label><input class="form-control form-control-sm" id="f-kelime" name="kelime" value="{{ f.get('kelime', '') }}" placeholder="örnek: ekonomi"></div>
+<div class="col-12 d-flex flex-wrap gap-2 align-items-center kucuk"><span class="soluk">Haber bulunan dönemler:</span>
+{% for d in donemler %}<button type="button" class="btn btn-sm btn-outline-secondary py-0" data-donem="{{ d.ilk }}|{{ d.son }}">{{ d.ilk|tarih('%d.%m.%Y') }} – {{ d.son|tarih('%d.%m.%Y') }}</button>{% endfor %}
+{% if donemler %}<button type="button" class="btn btn-sm btn-outline-secondary py-0" data-son="7">Son 7 gün</button><button type="button" class="btn btn-sm btn-outline-secondary py-0" data-son="30">Son 30 gün</button>{% endif %}</div>
+{% endmacro %}

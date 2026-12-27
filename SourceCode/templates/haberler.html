@@ -1,0 +1,25 @@
+{% extends 'temel.html' %}{% import '_filtre.html' as flt %}
+{% block baslik %}Haberler{% endblock %}
+{% block icerik %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="mb-0">Haber listesi</h1>{% if yonetici %}<a class="btn btn-primary" href="{{ url_for('haber_form') }}">Yeni haber ekle</a>{% endif %}</div>
+<form class="kutu mb-3" data-sayfa-filtre><div class="row g-2 align-items-end">
+<div class="col-12 col-md-6 col-xl-4"><label class="form-label kucuk mb-1" for="ara">Başlıkta veya özette ara</label><input class="form-control form-control-sm" id="ara" name="ara" value="{{ filtre.get('ara', '') }}"></div>
+<div class="col-6 col-md-3 col-xl-2"><label class="form-label kucuk mb-1" for="sirala">Sıralama</label><select class="form-select form-select-sm" id="sirala" name="sirala">
+{% for k, v in [('yeni', 'Önce yeni'), ('eski', 'Önce eski'), ('baslik', 'Başlığa göre'), ('kaynak', 'Kaynağa göre')] %}<option value="{{ k }}" {{ 'selected' if sirala == k }}>{{ v }}</option>{% endfor %}</select></div>
+{{ flt.alanlar(s, filtre, donemler) }}
+<div class="col-12 d-flex gap-2"><button class="btn btn-sm btn-primary">Filtrele</button><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('haberler') }}">Temizle</a></div></div></form>
+<p class="soluk">{{ toplam|sayi }} haber bulundu</p>
+{% if satirlar %}
+<div class="kutu p-0 table-responsive"><table class="table table-hover mb-0">
+<thead><tr><th class="ps-3">Başlık</th><th>Kaynak</th><th>Kategori</th><th>Yayın tarihi</th><th></th></tr></thead><tbody>
+{% for h in satirlar %}<tr><td class="ps-3"><div class="d-flex align-items-center gap-2">{% if h.gorsel_url %}<img class="kapak" src="{{ h.gorsel_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}<a href="{{ url_for('haber_detay', haber_id=h.haber_id) }}">{{ h.baslik }}</a></div></td><td>{{ h.kaynak_adi }}</td><td>{{ h.kategori_adi }}</td><td class="text-nowrap">{{ h.yayin_tarihi|tarih }}</td>
+<td class="text-nowrap pe-3 text-end">{% if yonetici %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('haber_form', haber_id=h.haber_id) }}">Düzenle</a>
+<form class="d-inline" method="post" action="{{ url_for('haber_sil', haber_id=h.haber_id) }}" data-onay="Bu haber kalıcı olarak silinsin mi?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-sm btn-outline-danger">Sil</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<nav class="d-flex justify-content-center align-items-center gap-3 mt-3" aria-label="Sayfalar">
+{% if sayfa > 1 %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('haberler', sayfa=sayfa-1, **filtre) }}">Önceki</a>{% endif %}
+<span class="soluk">Sayfa {{ sayfa }} / {{ sayfa_sayisi }}</span>
+{% if sayfa < sayfa_sayisi %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('haberler', sayfa=sayfa+1, **filtre) }}">Sonraki</a>{% endif %}</nav>
+{% else %}<div class="alert alert-info">Bu ölçütlere uyan haber yok. Filtreleri değiştirin veya temizleyin.</div>{% endif %}
+{% endblock %}
+{% block js %}<script src="{{ url_for('static', filename='filtre.js') }}"></script>{% endblock %}

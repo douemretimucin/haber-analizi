@@ -1,0 +1,162 @@
+[
+ {
+  "no": 1,
+  "amac": "Haber ekleme (CREATE)",
+  "islem": "Yeni haber formu geçerli bilgilerle gönderilir.",
+  "beklenen": "Haber, özeti ve anahtar kelimeleri kaydedilir.",
+  "gerceklesen": "1 haber, 1 özet, 2 kelime bağı eklendi",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 2,
+  "amac": "Tekrarlanan haberin engellenmesi",
+  "islem": "Aynı adresle ikinci kez haber eklenir.",
+  "beklenen": "Uyarı gösterilir, kayıt eklenmez.",
+  "gerceklesen": "'Bu kayıt zaten var' gösterildi, eklenen kayıt: 0",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 3,
+  "amac": "Zorunlu alan kontrolü",
+  "islem": "Başlık boş bırakılarak form gönderilir.",
+  "beklenen": "Uyarı gösterilir, kayıt eklenmez.",
+  "gerceklesen": "'Başlık zorunludur.' gösterildi, eklenen kayıt: 0",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 4,
+  "amac": "Geçersiz (gelecek) tarih",
+  "islem": "Yayın tarihi 10 gün sonrası girilir.",
+  "beklenen": "Uyarı gösterilir, kayıt eklenmez.",
+  "gerceklesen": "'Yayın tarihi 2000 yılından önce veya gelecekte olamaz.' gösterildi, eklenen kayıt: 0",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 5,
+  "amac": "Hatalı adres girişi",
+  "islem": "Haber adresine 'merhaba' yazılır.",
+  "beklenen": "Uyarı gösterilir, kayıt eklenmez.",
+  "gerceklesen": "'Haber adresi http:// veya https:// ile başlamalı.' gösterildi, eklenen kayıt: 0",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 6,
+  "amac": "Haber güncelleme (UPDATE)",
+  "islem": "Eklenen haberin başlığı ve kategorisi değiştirilir.",
+  "beklenen": "Yeni başlık kaydedilir, kelimeler yenilenir.",
+  "gerceklesen": "Başlık: Flamingolar göle döndü; kelimeler: döndü, flamingolar, göle",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 7,
+  "amac": "Haber silme ve bağlı kayıtlar (DELETE)",
+  "islem": "Haber bir profile kaydedilir, sonra silinir.",
+  "beklenen": "Haberle birlikte tüm bağlı kayıtları da silinir.",
+  "gerceklesen": "Silmeden önce 1 kayıtlı liste vardı (Kaydedilenler sayfasında göründü), silince geriye 0 bağlı kayıt kaldı",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 8,
+  "amac": "İlişkili kaydın korunması",
+  "islem": "Haberleri olan 'Ekonomi' kategorisi silinmek istenir.",
+  "beklenen": "Silme engellenir, uyarı gösterilir.",
+  "gerceklesen": "Kategori duruyor, uyarı gösterildi",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 9,
+  "amac": "Yönetim ekranı ekle-güncelle-sil",
+  "islem": "Yeni kategori eklenir, adı değiştirilir ve silinir.",
+  "beklenen": "Üç işlem de başarıyla tamamlanır.",
+  "gerceklesen": "Eklendi, adı 'Deneme kategorisi 2' oldu, silindi (kalan: 0)",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 10,
+  "amac": "Dinamik filtreleme",
+  "islem": "Dashboard; Sağlık kategorisi ve Mayıs 2014 ile filtrelenir.",
+  "beklenen": "Sonuç, doğrudan SQL ile sayılan değere eşittir.",
+  "gerceklesen": "Dashboard: 74, SQL: 74",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 11,
+  "amac": "Boş sonuç",
+  "islem": "Haber listesinde bulunmayan bir ifade aranır.",
+  "beklenen": "Hata oluşmaz, 'haber yok' bilgisi gösterilir.",
+  "gerceklesen": "HTTP 200, bilgi mesajı gösterildi",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 12,
+  "amac": "SQL paneli: bütün sorgular",
+  "islem": "Paneldeki 30 sorgu varsayılan değerlerle çalıştırılır.",
+  "beklenen": "Hepsi hatasız çalışır ve kayıt sayısı döner.",
+  "gerceklesen": "30/30 sorgu çalıştı",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 13,
+  "amac": "Hatalı parametre",
+  "islem": "1. sorguda başlangıç tarihi bitişten sonra girilir.",
+  "beklenen": "Sorgu çalışmaz, uyarı gösterilir.",
+  "gerceklesen": "HTTP 400: Başlangıç tarihi bitiş tarihinden sonra olamaz.",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 14,
+  "amac": "SQL injection denemesi",
+  "islem": "Aramaya  '; DROP TABLE haberler; --  yazılır.",
+  "beklenen": "Metin olarak aranır, tablo zarar görmez.",
+  "gerceklesen": "0 sonuç, tabloda 3000 haber duruyor",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 15,
+  "amac": "Raporlama ve CSV indirme",
+  "islem": "Kaynak bazında rapor CSV olarak indirilir.",
+  "beklenen": "Rapordaki toplam, tablodaki haber sayısına eşittir.",
+  "gerceklesen": "CSV toplamı 3000, tablodaki haber 3000",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 16,
+  "amac": "Otomatik çekim: temizleme ve tekrar kontrolü",
+  "islem": "7 haberli yerel test RSS'i (2 geçerli, 1 saati ileri yazılmış, 1 tekrar, 1 tarihsiz, 1 gelecek tarihli, 1 başlıksız) iki kez çekilir.",
+  "beklenen": "İlk çekimde 3, ikincide 0 haber eklenir; ileri saat şu ana çekilir; ikisi de günlüğe yazılır.",
+  "gerceklesen": "İlk çekim 3, ikinci 0 haber; günlük: 2 kayıt; özetten HTML temizlendi, eksik görsel tamamlandı, ileri saat düzeltildi",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 17,
+  "amac": "Ulaşılamayan RSS adresi",
+  "islem": "Kapalı bir adresten haber çekilir.",
+  "beklenen": "Program çökmez, hata günlüğe 'hatali' olarak yazılır.",
+  "gerceklesen": "Günlükte durum: hatali (ConnectionError)",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 18,
+  "amac": "Yönetim sayfalarının korunması",
+  "islem": "Giriş yapmadan yönetim açılır, haber silinmek istenir ve yanlış şifre girilir.",
+  "beklenen": "Girişe yönlendirilir, silme ve yanlış şifre reddedilir.",
+  "gerceklesen": "Yönetim: HTTP 302 (/giris), silme: HTTP 403, yanlış şifre: HTTP 401",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 19,
+  "amac": "Türkçe harfe duyarsız arama",
+  "islem": "'İstanbul Şampiyonu Işık' başlıklı haber eklenir; 'istanbul sampiyonu ISIK' aranır.",
+  "beklenen": "Haber bulunur.",
+  "gerceklesen": "Listede bulundu, kelime filtresi: 1 haber",
+  "durum": "Başarılı"
+ },
+ {
+  "no": 20,
+  "amac": "Filtre seçeneklerinin uyumu",
+  "islem": "Dashboard'da ülke olarak Türkiye seçilir.",
+  "beklenen": "İngiliz kaynağı Reuters 0 haberle kapanır; kaynakların toplamı sonuca eşittir.",
+  "gerceklesen": "Reuters: 0, kaynakların toplamı: 4, sonuç: 4",
+  "durum": "Başarılı"
+ }
+]
